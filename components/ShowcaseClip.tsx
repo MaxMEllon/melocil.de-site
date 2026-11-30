@@ -7,7 +7,9 @@ import { useEffect, useRef, useState } from 'react'
 // hero は showcase の先頭に全幅で置く 1 本。読み込んだらミュートでループ再生しておき、
 // 全面のボタンは一時停止ではなく音の出し入れにする。
 // hls を渡すとそちらを流す。HLS を素で再生できないブラウザでは hls.js を後から読み込み、
-// それも使えない（MSE が無い）ときだけ src の mp4 に戻す
+// それも使えない（MSE が無い）ときだけ src の mp4 に戻す。
+// 動画に HLS を繋ぐのは、hero は読み込み直後、それ以外は最初に再生を押したとき。
+// 先に繋ぐと、押されてもいない動画のプレイリストやセグメントまで取りに行ってしまう
 export function ShowcaseClip({
   src,
   hls,
@@ -23,47 +25,60 @@ export function ShowcaseClip({
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(hero)
 
-  useEffect(() => {
+  // 繋ぎ終わったら解決する。二度押しで二重に繋がないよう使い回す
+  const attachedRef = useRef<Promise<void> | null>(null)
+  const destroyRef = useRef<(() => void) | null>(null)
+  // 後始末のたびに進める。hls.js の読み込みを待っている間に外れた回を捨てるための印
+  const generationRef = useRef(0)
+
+  const attach = (): Promise<void> => {
     const video = videoRef.current
-    if (!video) return
+    if (!video || !hls) return Promise.resolve()
+
+    attachedRef.current ??= (async () => {
+      if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = hls
+        return
+      }
+      const generation = generationRef.current
+      const { default: Hls } = await import('hls.js')
+      if (generation !== generationRef.current) return
+      if (!Hls.isSupported()) {
+        video.src = src
+        return
+      }
+      // 表示サイズより大きい画質は取りに行かない
+      const player = new Hls({ capLevelToPlayerSize: true })
+      player.loadSource(hls)
+      player.attachMedia(video)
+      destroyRef.current = () => player.destroy()
+    })()
+    return attachedRef.current
+  }
+
+  useEffect(() => {
     let cancelled = false
-    let destroy: (() => void) | undefined
 
-    const autoplay = () => {
-      if (!hero || cancelled) return
-      // 動きを減らす設定の人には勝手に動かさず、普通の ▶ で待つ
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      // React は muted を属性として HTML に出さないので、自動再生の前にここで立てる
-      video.muted = true
-      void video.play().catch(() => {})
-    }
-
-    if (!hls) {
-      autoplay()
-    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = hls
-      autoplay()
-    } else {
-      void import('hls.js').then(({ default: Hls }) => {
-        if (cancelled) return
-        if (!Hls.isSupported()) {
-          video.src = src
-          autoplay()
-          return
-        }
-        // 表示サイズより大きい画質は取りに行かない
-        const player = new Hls({ capLevelToPlayerSize: true })
-        player.loadSource(hls)
-        player.attachMedia(video)
-        destroy = () => player.destroy()
-        autoplay()
+    if (hero) {
+      void attach().then(() => {
+        const video = videoRef.current
+        if (cancelled || !video) return
+        // 動きを減らす設定の人には勝手に動かさず、普通の ▶ で待つ
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        // React は muted を属性として HTML に出さないので、自動再生の前にここで立てる
+        video.muted = true
+        void video.play().catch(() => {})
       })
     }
 
     return () => {
       cancelled = true
-      destroy?.()
+      generationRef.current += 1
+      destroyRef.current?.()
+      destroyRef.current = null
+      attachedRef.current = null
     }
+    // attach は hls / src しか見ないので、依存はこの 3 つで足りる
   }, [hero, hls, src])
 
   const toggle = () => {
@@ -73,7 +88,7 @@ export function ShowcaseClip({
       // 自分で押して再生するときは音ありで始める
       video.muted = false
       setMuted(false)
-      void video.play()
+      void attach().then(() => video.play().catch(() => {}))
     } else if (hero) {
       video.muted = !video.muted
       setMuted(video.muted)
@@ -88,7 +103,7 @@ export function ShowcaseClip({
     <>
       <video
         ref={videoRef}
-        // hls のときは effect の中で付ける。先に mp4 を付けると丸ごと落とし始めてしまう
+        // hls のときは attach の中で付ける。先に mp4 を付けると丸ごと落とし始めてしまう
         src={hls ? undefined : src}
         poster={poster}
         loop

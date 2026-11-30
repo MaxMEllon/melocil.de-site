@@ -30,53 +30,76 @@ export default function Page() {
 
   return (
     <main>
-      {/* ヘッダーの下に showcase を全幅で並べ、出演履歴は 860px の本文カラムでその後に続ける */}
-      <div className="page page-intro">
-        <header className="page-header">
+      {/* 全幅のヘッダー → showcase（全幅）→ 出演履歴 の順に積む。左端はすべて --gutter に揃える */}
+      <header className="site-header">
+        <div>
           <h1>melocil.de</h1>
-          <div className="header-links">
-            <ul className="profile-links">
-              {LINKS.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href} target="_blank" rel="me noreferrer">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <p className="site-tagline">めろちだ — DJ / VJ</p>
+        </div>
+        <nav className="site-nav" aria-label="リンク">
+          <ul className="profile-links">
+            {LINKS.map((link) => (
+              <li key={link.label}>
+                <a href={link.href} target="_blank" rel="me noreferrer">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
 
-            <ul className="profile-links tool-links">
-              {TOOLS.map((tool) => (
-                <li key={tool.label}>
-                  <a href={tool.href}>{tool.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </header>
-      </div>
+          <ul className="profile-links">
+            {TOOLS.map((tool) => (
+              <li key={tool.label}>
+                <a href={tool.href}>{tool.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
 
       <Showcase />
 
-      <div className="page page-history">
-        {first && last && (
-          <p className="summary">
-            {appearances.length} 件 ({first.date} 〜 {last.date})
-          </p>
-        )}
-        <ul className="legend">
-          {LEGEND.map((role) => (
-            <li key={role}>
-              <span className="swatch" data-role={role} aria-hidden="true" />
-              {ROLE_LABELS[role]}
-            </li>
-          ))}
-        </ul>
+      <section id="log">
+        <header className="section-head">
+          <span className="section-index">03</span>
+          <h2>LOG</h2>
+          {first && last && (
+            <p className="section-meta">
+              {first.date} — {last.date}
+            </p>
+          )}
+        </header>
 
-        {years.map((year) => (
-          <ContributionGraph key={year} grid={buildYearGrid(year, appearances)} />
-        ))}
-      </div>
+        <div className="history-body">
+          {/* 集計は凡例を兼ねる。広い画面では左の段に置いてスクロールに追従させる */}
+          <aside className="history-aside">
+            <p className="stat-total">
+              <span className="stat-num">{appearances.length}</span>
+              <span className="stat-label">出演</span>
+            </p>
+            <dl className="stats">
+              {LEGEND.map((role) => (
+                <div key={role}>
+                  <span className="swatch" data-role={role} aria-hidden="true" />
+                  <dt>{ROLE_LABELS[role]}</dt>
+                  <dd>{appearances.filter((a) => a.role === role).length}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+
+          <div className="history-years">
+            {years.map((year) => (
+              <ContributionGraph key={year} grid={buildYearGrid(year, appearances)} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <span>melocil.de</span>
+        <a href="#top">↑ top</a>
+      </footer>
     </main>
   )
 }
