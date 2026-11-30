@@ -18,6 +18,9 @@
   --tip-bg: rgba(8, 8, 9, 0.96);
   --tip-fg: #ffffff;
 
+  /* 画面端からの余白。ヘッダー・節見出し・出演履歴の左端をすべてこれに揃える */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+
   --font-sans: system-ui, -apple-system, 'Segoe UI', 'Noto Sans JP', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
     'Noto Sans Mono', monospace;
@@ -66,14 +69,13 @@ a {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  /* 本文カラムと同じ形の縦帯。max()/min() で挟むことで、画面が狭くて
-     カラムが全幅になったときは自動的に全面が暗くなる */
+  /* 本文は左のガターから並ぶので、文字が載る左側ほど濃くする。
+     右端は芝の余りか動画しか来ないので、シェーダーを少し多めに見せる */
   background: linear-gradient(
     to right,
-    rgba(0, 0, 0, 0.5) 0,
-    rgba(0, 0, 0, 0.8) max(0px, calc(50% - 520px)),
-    rgba(0, 0, 0, 0.8) min(100%, calc(50% + 520px)),
-    rgba(0, 0, 0, 0.5) 100%
+    rgba(0, 0, 0, 0.8) 0,
+    rgba(0, 0, 0, 0.8) 60%,
+    rgba(0, 0, 0, 0.6) 100%
   );
 }
 
@@ -84,9 +86,20 @@ a {
   padding: 5rem 1.25rem 6rem;
 }
 
-/* --- ヘッダー --- */
+/* --- ヘッダー ---
+   全幅の 1 段。左にサイト名、右にリンクを寄せて下端で揃える。
+   開いた 1 画面目にヒーロー映像が丸ごと収まるよう、縦は詰めておく */
 
-.page-header h1 {
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding: 1.5rem var(--gutter) 1.25rem;
+}
+
+.site-header h1 {
   margin: 0;
   font-size: clamp(2.75rem, 11vw, 4.5rem);
   font-weight: 650;
@@ -94,13 +107,74 @@ a {
   line-height: 1;
 }
 
-.summary {
-  margin: 0.5rem 0 0;
+.site-tagline {
+  margin: 0.625rem 0 0;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+}
+
+.site-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.site-nav .profile-links {
+  justify-content: flex-end;
+}
+
+/* 折り返して縦積みになったらリンクも左に揃える */
+@media (max-width: 44rem) {
+  .site-nav {
+    align-items: flex-start;
+  }
+
+  .site-nav .profile-links {
+    justify-content: flex-start;
+  }
+}
+
+/* --- 節見出し ---
+   VJ / DJ / LOG で共通。全幅の罫線の下に 番号・見出し・補足 を 1 行で置く */
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.875rem;
+  margin: 5rem 0 0;
+  padding: 0.875rem var(--gutter) 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.section-index {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+.section-meta {
+  margin: 0 0 0 auto;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 /* --- プロフィールリンク --- */
@@ -109,7 +183,7 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 2rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -139,11 +213,8 @@ a {
   color: #000000;
 }
 
-/* /cue-parser は next の route ではなく out/ に後から展開する静的ビルドなので、
+/* /cue-parser などは next の route ではなく out/ に後から展開する静的ビルドなので、
    next/link ではなく素の <a> で飛ばす。並びはプロフィールリンクの続きに見せる */
-.tool-links {
-  margin-top: 0.5rem;
-}
 
 /* --- ロールの色 ---
    [data-role] は塗りを --fill に置くだけにして、実際に background へ入れるかは
@@ -163,26 +234,68 @@ a {
   --fill: linear-gradient(45deg, var(--role-dj) 0 50%, var(--role-vj) 50% 100%);
 }
 
-/* --- 凡例 --- */
+/* --- 出演履歴 ---
+   広い画面では左に集計（追従）、右に年ごとの芝の 2 段組。
+   芝はコンテナ幅からセル寸法を逆算するので、右の段が広がればそのまま大きくなる */
 
-.legend {
+.history-body {
+  display: grid;
+  gap: 3rem;
+  padding: 2rem var(--gutter) 6rem;
+}
+
+.history-years {
+  min-width: 0;
+  max-width: 1100px;
+}
+
+/* 合計は年見出しと同じ大きさに留める。主役は芝のほう */
+.stat-total {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin: 1.25rem 0 0;
-  padding: 0;
-  list-style: none;
+  align-items: baseline;
+  gap: 0.625rem;
+  margin: 0;
+}
+
+.stat-num {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+.stat-label,
+.stats {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.legend li {
+/* 凡例を兼ねる。色見本・ロール名・件数を罫線で区切った表にする */
+.stats {
+  margin: 1rem 0 0;
+}
+
+.stats > div {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.stats > div:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.stats dd {
+  margin: 0 0 0 auto;
+  color: var(--fg);
 }
 
 .swatch {
@@ -192,10 +305,49 @@ a {
   background: var(--fill);
 }
 
+@media (min-width: 64rem) {
+  .history-body {
+    grid-template-columns: clamp(12rem, 18vw, 16rem) minmax(0, 1fr);
+    gap: 4rem;
+  }
+
+  .history-aside {
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+  }
+}
+
+/* --- フッター --- */
+
+.site-footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem var(--gutter) 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-footer a:hover,
+.site-footer a:focus-visible {
+  color: var(--fg);
+}
+
 /* --- 年セクション --- */
 
-.year {
-  margin-top: 4rem;
+.year + .year {
+  margin-top: 3.5rem;
   padding-top: 1.75rem;
   border-top: 1px solid var(--border);
 }
@@ -537,48 +689,22 @@ a.event-title:focus-visible {
    画面の左右いっぱいに使う。VJ の先頭 1 本だけ全幅のヒーローにして、
    残りの動画同士は隙間なく 3 列で敷き詰める。
    出典リンクは下に置くと隙間になるので左上に重ねる。
-   VJ / DJ の見出しだけ .page と同じ 1.25rem の余白を左右に取る */
+   VJ / DJ の見出しは共通の .section-head */
 
-/* トップページではヘッダー → showcase（全幅）→ 出演履歴 の順に積む。
-   .page の上下の余白をそのまま使うと継ぎ目が空きすぎるので、
-   間の余白は showcase の見出しの margin-top だけに任せる */
 .showcase-section {
   position: relative;
 }
 
-.page-intro {
-  padding-top: 2.5rem;
-  padding-bottom: 0;
-}
-
-/* 開いた 1 画面目にヒーロー映像が丸ごと収まるよう、トップのヘッダーは
-   サイト名とリンクを横 1 列に寄せて縦を詰める（狭い画面では折り返す） */
-.page-intro .page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1rem 1.5rem;
-}
-
-.page-intro .header-links {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.page-intro .profile-links {
-  margin: 0;
-}
-
-.page-history {
-  padding-top: 4rem;
+/* 先頭の節見出しはヘッダーの直下に付ける */
+.showcase-section > .section-head:first-child {
+  margin-top: 0;
 }
 
 .showcase {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0;
-  margin: 3rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -602,18 +728,6 @@ a.event-title:focus-visible {
   max-height: 60vh;
 }
 
-.showcase-title {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 4rem 0 0;
-  padding: 0 1.25rem;
-  font-family: var(--font-mono);
-  font-size: 1.5rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-
 .volume-note {
   display: inline-flex;
   align-items: center;
@@ -632,24 +746,11 @@ a.event-title:focus-visible {
   fill: currentColor;
 }
 
-.showcase-title + .showcase,
-.showcase-title + .showcase-hero {
-  margin-top: 1rem;
-}
-
-.showcase-hero + .showcase {
-  margin-top: 0;
-}
-
-.showcase-section > .showcase-title:first-child {
-  margin-top: 2rem;
-}
-
 /* ヒーローは開いた 1 画面目に映像が丸ごと収まる高さで頭打ちにする。
    --hero-top はページ先頭からヒーロー上端までの高さ（ヘッダー + VJ 見出し）。
    高さで縮んだぶんは切らずに左右を黒帯にする */
 .showcase-hero {
-  --hero-top: 12.75rem;
+  --hero-top: 13rem;
   position: relative;
   background: #000000;
 }
