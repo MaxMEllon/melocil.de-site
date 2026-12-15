@@ -135,7 +135,10 @@ export function ContributionGraph({ grid }: { grid: YearGrid }) {
       </div>
 
       <details className="year-list">
-        <summary>{grid.year}年の出演 {grid.counts.total} 件</summary>
+        <summary>
+          {grid.year}年の出演 {grid.counts.total} 件
+          {grid.counts.upcoming > 0 && `（ほかに予定 ${grid.counts.upcoming} 件）`}
+        </summary>
         <ol>
           {grid.appearances.map((appearance) => (
             <li key={`${appearance.date}-${appearance.title}`}>

@@ -28,7 +28,8 @@ export type YearGrid = {
   /** その年の出演（新しい順。年の並びと揃えている） */
   appearances: Appearance[]
   /** セル数ではなくイベント件数 */
-  counts: Record<Role, number> & { total: number }
+  /** 終わった回（today より前）の件数。セル数ではなくイベント件数。upcoming はまだ来ていない回 */
+  counts: Record<Role, number> & { total: number; upcoming: number }
 }
 
 const DAY_MS = 86_400_000
@@ -122,8 +123,9 @@ export function buildYearGrid(
     }
   })
 
-  const counts = { DJ: 0, VJ: 0, DJVJ: 0, total: inYear.length }
-  for (const appearance of inYear) {
+  const done = inYear.filter((appearance) => appearance.date < today)
+  const counts = { DJ: 0, VJ: 0, DJVJ: 0, total: done.length, upcoming: inYear.length - done.length }
+  for (const appearance of done) {
     counts[appearance.role] += 1
   }
 

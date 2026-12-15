@@ -34,6 +34,7 @@ export function ShowcaseClip({
   hero?: boolean
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const playButtonRef = useRef<HTMLButtonElement>(null)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(hero)
   const [status, setStatus] = useState<Status>('idle')
@@ -52,6 +53,11 @@ export function ShowcaseClip({
     const video = videoRef.current
     if (!video) return
     if (fellBackRef.current || !hls) {
+      // 再生途中で落ちると pause が来ないことがある。止まった扱いにして、
+      // 次に押されたときは音の切り替えではなく再試行に入るようにする
+      wantsPlayRef.current = false
+      video.pause()
+      setPlaying(false)
       setStatus('error')
       return
     }
@@ -150,7 +156,7 @@ export function ShowcaseClip({
   const toggle = () => {
     const video = videoRef.current
     if (!video) return
-    if (video.paused) {
+    if (status === 'error' || video.paused) {
       // 自分で押して再生するときは音ありで始める。失敗のあとに押されたら最初からやり直す
       if (status === 'error') video.load()
       // 元から鳴る状態だと volumechange が来ないので、表示側の状態もここで揃える
@@ -168,9 +174,11 @@ export function ShowcaseClip({
     }
   }
 
+  // 押した一時停止ボタンは止まると消えるので、フォーカスを全面のボタン（次は ▶）へ移す
   const pause = () => {
     wantsPlayRef.current = false
     videoRef.current?.pause()
+    playButtonRef.current?.focus()
   }
 
   const label =
@@ -211,6 +219,7 @@ export function ShowcaseClip({
         onError={fallBack}
       />
       <button
+        ref={playButtonRef}
         type="button"
         className="showcase-play"
         data-playing={playing}

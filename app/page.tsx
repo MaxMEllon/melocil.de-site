@@ -28,12 +28,13 @@ const TOOLS = [
 export default function Page() {
   const appearances = loadAppearances()
   const years = listYears(appearances)
-  const first = appearances.at(0)
-  const last = appearances.at(-1)
-  const realCount = appearances.filter((a) => a.real).length
-  // 静的書き出しなので「今日」はビルドした日。出演を足すたびにビルドし直すので、
-  // 告知済みの先の回があれば「次の出演」、無ければ直近の回を出す
+  // 静的書き出しなので「今日」はビルドした日。グラフにも同じ日を渡して食い違わせない。
+  // 数えるのは終わった回（今日より前）だけ。今日以降の回は「次の出演」として出す
   const today = todayInTokyo()
+  const done = appearances.filter((a) => a.date < today)
+  const first = done.at(0)
+  const last = done.at(-1)
+  const realCount = done.filter((a) => a.real).length
   const next = appearances.find((a) => a.date >= today)
   const featured = next ?? last
 
@@ -95,7 +96,7 @@ export default function Page() {
           {/* 集計は凡例を兼ねる。広い画面では左の段に置いてスクロールに追従させる */}
           <aside className="history-aside">
             <p className="stat-total">
-              <span className="stat-num">{appearances.length}</span>
+              <span className="stat-num">{done.length}</span>
               <span className="stat-label">出演</span>
             </p>
             <dl className="stats">
@@ -103,7 +104,7 @@ export default function Page() {
                 <div key={role}>
                   <span className="swatch" data-role={role} aria-hidden="true" />
                   <dt>{ROLE_LABELS[role]}</dt>
-                  <dd>{appearances.filter((a) => a.role === role).length}</dd>
+                  <dd>{done.filter((a) => a.role === role).length}</dd>
                 </div>
               ))}
               {/* ロールとは別の数え方なので、上の 3 行の内訳ではなく「うち」と書く */}
@@ -132,7 +133,7 @@ export default function Page() {
 
           <div className="history-years">
             {years.map((year) => (
-              <ContributionGraph key={year} grid={buildYearGrid(year, appearances)} />
+              <ContributionGraph key={year} grid={buildYearGrid(year, appearances, today)} />
             ))}
           </div>
         </div>

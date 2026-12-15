@@ -64,7 +64,6 @@ a {
   border-radius: var(--ds-radius-widget);
   background: var(--fg);
   color: var(--bg);
-  font-family: var(--font-mono);
   font-size: var(--ds-type-web-label);
   letter-spacing: var(--ds-type-tracking-caption);
   text-decoration: none;
@@ -164,7 +163,6 @@ a {
 .site-contact {
   margin: var(--ds-space-web-2) 0 0;
   color: var(--muted);
-  font-family: var(--font-mono);
   font-size: var(--ds-type-web-label);
   letter-spacing: var(--ds-type-tracking-caption);
 }
@@ -238,7 +236,6 @@ a {
 .section-jump {
   margin-left: auto;
   color: var(--muted);
-  font-family: var(--font-mono);
   font-size: var(--ds-type-web-label);
   letter-spacing: var(--ds-type-tracking-caption);
   text-decoration: underline;
@@ -415,10 +412,14 @@ a {
 .stat-featured-label,
 .stat-featured time {
   color: var(--muted);
-  font-family: var(--font-mono);
   font-size: var(--ds-type-web-label);
-  font-variant-numeric: tabular-nums;
   letter-spacing: var(--ds-type-tracking-caption);
+}
+
+/* 日本語の札は sans のまま、日付だけ mono で桁を揃える */
+.stat-featured time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-featured a {
@@ -998,8 +999,9 @@ a.event-title:focus-visible {
   letter-spacing: var(--ds-type-tracking-caption);
 }
 
+/* 色相は使わないので、失敗は前景色の太い枠で見せる */
 .showcase-play[data-status='error'] .showcase-status {
-  border-color: var(--danger-border);
+  border: calc(var(--ds-stroke-hairline) * 2) solid var(--fg);
 }
 
 /* hero の右下に並べる札。音の案内は押せない飾り（下の全面ボタンが受ける）、
