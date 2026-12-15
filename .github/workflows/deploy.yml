@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # トップページの「次の出演」・件数・芝の未来の日はビルドした日で決まるので、
+  # 日本時間の 0:05 に毎日書き出し直す
+  schedule:
+    - cron: '5 15 * * *'
   # cue-parser / design-system / lemona.de 側が更新されたときに叩かれる
   repository_dispatch:
     types: [cue-parser-updated, design-system-updated, lemonade-docs-updated]

@@ -28,7 +28,8 @@ const TOOLS = [
 export default function Page() {
   const appearances = loadAppearances()
   const years = listYears(appearances)
-  // 静的書き出しなので「今日」はビルドした日。グラフにも同じ日を渡して食い違わせない。
+  // 静的書き出しなので「今日」はビルドした日。deploy.yml の schedule で毎日書き出し直すので、
+  // ずれても 1 日以内に収まる。グラフにも同じ日を渡して食い違わせない。
   // 数えるのは終わった回（今日より前）だけ。今日以降の回は「次の出演」として出す
   const today = todayInTokyo()
   const done = appearances.filter((a) => a.date < today)
