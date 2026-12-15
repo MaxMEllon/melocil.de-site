@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T12:41:03.454262+00:00",
+  "title": "Design System: melocil.de",
+  "extensions": {
+    "colorMeta": {
+      "fg": {
+        "role": "primary",
+        "displayName": "Paper (fg)",
+        "canonical": "var(--ds-color-core-fg)",
+        "tonalRamp": [
+          "#1f1f21",
+          "#333336",
+          "#4a4a4e",
+          "#626267",
+          "#7a7a80",
+          "#a1a1a8",
+          "#c8c8cd",
+          "#f2f2f3"
+        ]
+      },
+      "white": {
+        "role": "primary",
+        "displayName": "White",
+        "canonical": "var(--ds-color-core-white)",
+        "tonalRamp": [
+          "#1f1f21",
+          "#333336",
+          "#4a4a4e",
+          "#626267",
+          "#7a7a80",
+          "#a1a1a8",
+          "#c8c8cd",
+          "#f2f2f3"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Ink (bg)",
+        "canonical": "var(--ds-color-core-bg)",
+        "tonalRamp": [
+          "#1f1f21",
+          "#333336",
+          "#4a4a4e",
+          "#626267",
+          "#7a7a80",
+          "#a1a1a8",
+          "#c8c8cd",
+          "#f2f2f3"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Ash (muted)",
+        "canonical": "var(--ds-color-core-muted)",
+        "tonalRamp": [
+          "#1f1f21",
+          "#333336",
+          "#4a4a4e",
+          "#626267",
+          "#7a7a80",
+          "#a1a1a8",
+          "#c8c8cd",
+          "#f2f2f3"
+        ]
+      },
+      "muted-2": {
+        "role": "neutral",
+        "displayName": "Smoke (muted-2)",
+        "canonical": "var(--ds-color-core-muted-2)",
+        "tonalRamp": [
+          "#1f1f21",
+          "#333336",
+          "#4a4a4e",
+          "#626267",
+          "#7a7a80",
+          "#a1a1a8",
+          "#c8c8cd",
+          "#f2f2f3"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline (border)",
+        "canonical": "var(--ds-color-core-border)",
+        "tonalRamp": [
+          "#1f1f21",
+          "#333336",
+          "#4a4a4e",
+          "#626267",
+          "#7a7a80",
+          "#a1a1a8",
+          "#c8c8cd",
+          "#f2f2f3"
+        ]
+      },
+      "border-subtle": {
+        "role": "neutral",
+        "displayName": "Border Subtle",
+        "canonical": "var(--ds-color-core-border-subtle)",
+        "tonalRamp": [
+          "#1f1f21",
+          "#333336",
+          "#4a4a4e",
+          "#626267",
+          "#7a7a80",
+          "#a1a1a8",
+          "#c8c8cd",
+          "#f2f2f3"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Selection",
+        "canonical": "var(--ds-color-core-selection)",
+        "tonalRamp": [
+          "#1f1f21",
+          "#333336",
+          "#4a4a4e",
+          "#626267",
+          "#7a7a80",
+          "#a1a1a8",
+          "#c8c8cd",
+          "#f2f2f3"
+        ]
+      },
+      "tip-bg": {
+        "role": "neutral",
+        "displayName": "Tip Black (tip-bg)",
+        "canonical": "var(--ds-color-core-tip-bg)",
+        "tonalRamp": [
+          "#1f1f21",
+          "#333336",
+          "#4a4a4e",
+          "#626267",
+          "#7a7a80",
+          "#a1a1a8",
+          "#c8c8cd",
+          "#f2f2f3"
+        ]
+      },
+      "film-sunken": {
+        "role": "neutral",
+        "displayName": "Film Sunken",
+        "canonical": "var(--ds-color-film-sunken)",
+        "tonalRamp": [
+          "#1f1f21",
+          "#333336",
+          "#4a4a4e",
+          "#626267",
+          "#7a7a80",
+          "#a1a1a8",
+          "#c8c8cd",
+          "#f2f2f3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "サイト名「melocil.de」だけ。"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "節見出し、年見出し、出演数の合計。"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "年ごとの出演リスト。"
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "リストの日付。"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "節番号、タグライン、リンクチップ、集計、フッター、吹き出しのキャプション。"
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "バッジ、映像の上のラベル、グラフの月と曜日。"
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "motion.fast",
+        "value": "150ms",
+        "purpose": "ホバー・フォーカスのすべての切り替え。"
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration: 0.01ms",
+        "purpose": "prefers-reduced-motion: reduce のとき、すべてのトランジションを止める。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "breakpoint-sm",
+        "value": "34rem"
+      },
+      {
+        "name": "header",
+        "value": "44rem"
+      },
+      {
+        "name": "breakpoint-md",
+        "value": "56rem"
+      },
+      {
+        "name": "history-2col",
+        "value": "64rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Link Chip",
+      "kind": "chip",
+      "refersTo": "chip-link",
+      "description": "プロフィールとツールへのリンク。ホバーで反転する。",
+      "html": "<ul class=\"ds-links\"><li><a class=\"ds-chip\" href=\"#\">X</a></li><li><a class=\"ds-chip\" href=\"#\">YouTube</a></li><li><a class=\"ds-chip\" href=\"#\">Mixcloud</a></li></ul>",
+      "css": ".ds-links{display:flex;flex-wrap:wrap;gap:.5rem;margin:0;padding:0;list-style:none;background:#000;padding:1rem}.ds-chip{display:inline-block;padding:.3rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:2px;color:#a1a1a8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transition:color 150ms,background-color 150ms,border-color 150ms}.ds-chip:hover,.ds-chip:focus-visible{background:#f2f2f3;border-color:#f2f2f3;color:#000;outline:none}.ds-chip:active{background:#ffffff}"
+    },
+    {
+      "name": "Section Head",
+      "kind": "custom",
+      "description": "罫線の下に、番号・見出し・補足を 1 行で並べる節見出し。",
+      "html": "<header class=\"ds-head\"><span class=\"ds-idx\">03</span><h2 class=\"ds-h2\">LOG</h2><p class=\"ds-meta\">2024-10-04 — 2026-12-12</p></header>",
+      "css": ".ds-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .875rem;padding:.875rem 1.5rem 1rem;border-top:1px solid rgba(255,255,255,.16);background:#000;color:#f2f2f3}.ds-idx,.ds-meta{color:#a1a1a8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.6875rem;letter-spacing:.14em;font-variant-numeric:tabular-nums}.ds-meta{margin:0 0 0 auto;text-transform:uppercase;letter-spacing:.14em}.ds-h2{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.5rem;font-weight:500;letter-spacing:.04em;line-height:1.3}"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "出演リストで役割を示す小さな札。",
+      "html": "<span class=\"ds-badge\">DJVJ</span>",
+      "css": ".ds-badge{display:inline-block;padding:.1rem .45rem;border:1px solid rgba(255,255,255,.16);border-radius:2px;color:#a1a1a8;background:#000;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.625rem;letter-spacing:.14em}"
+    },
+    {
+      "name": "Volume Note",
+      "kind": "chip",
+      "refersTo": "volume-note",
+      "description": "VJ の見出しの横に置く音量注意。",
+      "html": "<span class=\"ds-vol\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z\"/></svg>音量注意</span>",
+      "css": ".ds-vol{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .55rem;border:1px solid rgba(255,255,255,.16);border-radius:2px;color:#a1a1a8;background:#000;font-family:system-ui,'Noto Sans JP',sans-serif;font-size:.6875rem;letter-spacing:.14em}.ds-vol svg{width:.9rem;height:.9rem;fill:currentColor}"
+    },
+    {
+      "name": "Play Button",
+      "kind": "button",
+      "refersTo": "play-button",
+      "description": "停止中の動画の中央に出す円いプレイボタン。",
+      "html": "<div class=\"ds-clip\"><button class=\"ds-play\" aria-label=\"再生\"><svg viewBox=\"0 0 24 24\"><path d=\"M8 5v14l11-7z\"/></svg></button></div>",
+      "css": ".ds-clip{position:relative;width:320px;aspect-ratio:16/9;background:#1f1f21}.ds-play{position:absolute;inset:0;display:grid;place-items:center;padding:0;border:0;background:transparent;cursor:pointer}.ds-play svg{width:3.5rem;height:3.5rem;padding:.9rem;border-radius:50%;background:#00000073;fill:#f2f2f3;transition:background-color 150ms;box-sizing:border-box}.ds-play:hover svg,.ds-play:focus-visible svg{background:#080809f5}.ds-play:focus-visible{outline:1px solid #f2f2f3;outline-offset:-1px}.ds-play:active svg{background:#000}"
+    },
+    {
+      "name": "Video Source Label",
+      "kind": "custom",
+      "refersTo": "video-overlay-label",
+      "description": "動画の左上に重ねる出典リンク。",
+      "html": "<div class=\"ds-clip2\"><a class=\"ds-src\" href=\"#\">#rainymagic_vr</a></div>",
+      "css": ".ds-clip2{position:relative;width:320px;aspect-ratio:16/9;background:#1f1f21}.ds-src{position:absolute;top:0;left:0;padding:.25rem .5rem;background:#080809f5;color:#a1a1a8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.625rem;letter-spacing:.14em;text-decoration:none}.ds-src:hover,.ds-src:focus-visible{background:#f2f2f3;color:#000;outline:none}"
+    },
+    {
+      "name": "Contribution Cells",
+      "kind": "custom",
+      "description": "出演の芝。空き / DJ / VJ / DJVJ / <Real> の塗り分けとホバーの outline。",
+      "html": "<div class=\"ds-cells\"><span class=\"ds-cell\"></span><span class=\"ds-cell dj\" tabindex=\"0\"></span><span class=\"ds-cell vj\" tabindex=\"0\"></span><span class=\"ds-cell djvj\" tabindex=\"0\"></span><span class=\"ds-cell dj real\" tabindex=\"0\"></span><span class=\"ds-cell\"></span></div>",
+      "css": ".ds-cells{display:flex;gap:4px;padding:1rem;background:#000}.ds-cell{position:relative;width:16px;height:16px;border-radius:2px;background:rgba(255,255,255,.1)}.ds-cell.dj{background:#fff}.ds-cell.vj{background:#7a7a80}.ds-cell.djvj{background:linear-gradient(45deg,#fff 0 50%,#7a7a80 50% 100%)}.ds-cell.real::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#000}.ds-cell[tabindex]:hover,.ds-cell[tabindex]:focus-visible{outline:1px solid #f2f2f3;outline-offset:1px;cursor:pointer}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Booth Monitor",
+    "overview": "VJ ブースのモニターのように、画面は白黒で、映像だけが前に出る。サイトの UI は映像を囲む枠に徹し、色も影も装飾も持たない。WebGL のハーフトーンが背景でゆっくり揺れて夜の現場の気配を残すが、ベイルとシェーダー側の輝度上限で必ず暗く抑えられ、前景の文字を邪魔しない。\n\n情報の区別は、色相の代わりに明度・字間・罫線でつける。見出しと数字はモノスペースで、機材の表示窓のように淡々と並べる。サイト名だけがサンセリフの大きな字で、きつく詰めた字間で一つの塊として置かれる。セクションは「01 VJ」「03 LOG」のような番号付きの見出しと全幅の 1px 罫線で区切り、映像は画面の端から端まで隙間なく敷き詰める。\n\nこの体系は lemona.de・banana.de と共有する [design-system](https://melocil.de/design-system/) の melocil.de 版で、トークンはそちらが正。\n\n使わないもの: アーティストサイトの定型（全画面ヒーローに大きな名前、BOOK NOW ボタン）。映像と記録そのものが名刺代わりで、売り込みの UI は置かない。",
+    "keyCharacteristics": [
+      "色相ゼロ。黒・白・灰の明度差だけで組む。",
+      "罫線（1px、白 16%）が唯一の区切り。影もカードも使わない。",
+      "ラベルはモノスペースの小さな大文字で、字間を広くとる（0.14em）。",
+      "映像は全幅・隙間なし。UI はその上に半透明の黒でかぶせるだけ。",
+      "背景のシェーダーは常に暗い。可読性が演出より優先される。"
+    ],
+    "rules": [
+      {
+        "name": "The Token Only Rule",
+        "body": "UI の色・書体・角丸・余白・動きは design-system のトークンからだけ取る。新しい値が要るときはこのリポジトリに書かず、design-system の tokens.json に足して全アプリへ配り、`scripts/sync-tokens.sh` で取り込み直す。",
+        "section": "colors"
+      },
+      {
+        "name": "The Zero Hue Rule",
+        "body": "色相を持つ色は永久に使わない（design-system のメーター・danger・シンタックスは melocil.de では使わない）。区別が必要なら、明度・字間・罫線・形（例: <Real> の回はセルの中央を丸くくり抜く）で表す。",
+        "section": "colors"
+      },
+      {
+        "name": "The Inversion Rule",
+        "body": "ホバー・フォーカス・ON は fg で塗って文字を bg にする反転で示す。反転できない要素（グラフのセル）は 1px の fg の outline、それ以外のフォーカスは 1px の muted-2 の outline。",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Floor Rule",
+        "body": "シェーダーの輝度は MAX_LUM 0.17（カーソル下は +0.13）で頭打ちにし、その上にベイル（bg を左 80% → 右 60% で透かしたもの）を重ねる。演出を足すときも、この二段の暗さは崩さない。",
+        "section": "colors"
+      },
+      {
+        "name": "The Caption Tracking Rule",
+        "body": "小さなラベルの字間はすべて `type.tracking.caption`（0.14em）。例外はセル幅に月名を収めるための 34rem 以下の月ラベル（0.04em）だけ。",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Monitor Rule",
+        "body": "影・ぼかし・グロー・グラデーションで浮かせない。重なりは不透明に近い黒の地と罫線で示す。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** 値は `app/tokens.css` の変数（`--bg`、`--ds-space-web-4`、`--ds-radius-widget` など）で書く。",
+      "**Do** 区別は明度・字間・罫線・形でつける（white の DJ と muted-2 の VJ、くり抜いた <Real>）。",
+      "**Do** ホバーは反転（fg の地 + bg の文字）か 1px の outline で示し、`motion.fast`（150ms）で切り替える。",
+      "**Do** 左端はすべてガター（clamp(1.25rem, 4vw, 3rem)）に揃える。",
+      "**Do** 数字・ラベル・見出しは mono にし、数字には `tabular-nums` を付ける。日本語の札は sans にする。",
+      "**Do** `prefers-reduced-motion` ではトランジションを止める。"
+    ],
+    "donts": [
+      "**Don't** `globals.css` に色の値（hex や rgba）を直接書かない。足りなければ design-system に足す。",
+      "**Don't** `app/tokens.css` を手で直さない。`scripts/sync-tokens.sh` で取り込み直す。",
+      "**Don't** 色相を持つ色を入れない（アクセントカラー・ネオン・ブランドカラーのどれも）。",
+      "**Don't** アーティストサイトの定型にしない: 全画面ヒーローに大きな名前、BOOK NOW のような売り込みボタン。",
+      "**Don't** 影・ぼかし・グロー・グラデーション文字で浮かせない。",
+      "**Don't** シェーダーの輝度上限（0.17 + 0.13）やベイルを外して、本文の下を明るくしない。",
+      "**Don't** 映像の間に隙間や角丸を入れたり、カードに包んだりしない。"
+    ]
+  }
+}

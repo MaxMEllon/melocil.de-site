@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 import { ShaderBackground } from '@/components/ShaderBackground'
+// トークンは design-system の生成物（scripts/sync-tokens.sh で取り込む）。globals.css より先に読む
+import './tokens.css'
 import './globals.css'
 
 const SITE_URL = 'https://melocil.de'

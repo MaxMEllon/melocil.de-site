@@ -1,3 +1,4 @@
+import { ExternalMark } from '@/components/ExternalMark'
 import { ShowcaseClip } from '@/components/ShowcaseClip'
 
 // 動画は X から落として public/showcase/<tweet id>.mp4 に置いている。
@@ -5,7 +6,9 @@ import { ShowcaseClip } from '@/components/ShowcaseClip'
 // 1 ツイートから複数本載せるときは file に <tweet id>-<何本目> を指定する
 // どの動画も scripts/encode-hls.sh で public/showcase/hls/<file>/ に HLS を
 // 書き出しておき、そちらを流す。mp4 は書き出しの元と、HLS を再生できない環境の予備
-type Clip = { id: string; file?: string; caption: string }
+// date は元ツイートの投稿日（日本時間）。ツイート ID から割り出せるが、読んで分かるよう書いておく。
+// caption はイベントのハッシュタグ。無い回は日付だけを出す
+type Clip = { id: string; file?: string; caption: string; date: string }
 
 const CLIPS: readonly Clip[] = [
   // 4 本付いたツイートの 4 本目。先頭なのでヒーローになる
@@ -13,28 +16,33 @@ const CLIPS: readonly Clip[] = [
     id: '2122993226047000968',
     file: '2122993226047000968-4',
     caption: '#rainymagic_vr #Isouna_vrc',
+    date: '2026-11-18',
   },
   // 複数本付いたツイートの 1 本目
-  { id: '2126831404071927854', file: '2126831404071927854-1', caption: '#KujiAvatarMidnightClub' },
-  { id: '2108964926547239315', file: '2108964926547239315-1', caption: '#SyntheticSense' },
-  { id: '2086865145930895432', caption: '#ZEN_0809' },
-  { id: '2039007323805663696', caption: '' },
+  { id: '2126831404071927854', file: '2126831404071927854-1', caption: '#KujiAvatarMidnightClub', date: '2026-11-29' },
+  { id: '2108964926547239315', file: '2108964926547239315-1', caption: '#SyntheticSense', date: '2026-10-11' },
+  { id: '2086865145930895432', caption: '#ZEN_0809', date: '2026-08-11' },
+  { id: '2039007323805663696', caption: '', date: '2026-04-01' },
   // 元動画の 16 秒目から切り出している
-  { id: '2035041081654747224', caption: '#rainymagic_vr' },
+  { id: '2035041081654747224', caption: '#rainymagic_vr', date: '2026-03-21' },
   // 4 本付いたツイートの 1 本目
-  { id: '2055834793011814488', caption: '' },
+  { id: '2055834793011814488', caption: '', date: '2026-05-17' },
 ]
 
-// DJ は YouTube のミックスを埋め込む。タイトルは埋め込み側に出るのでラベルは付けない。
-// 公開日の新しい順
+// DJ は YouTube のミックスを埋め込む。埋め込み側のタイトルは再生前の一瞬しか出ず、
+// 読み上げにも届かないので、名前と公開日をこちらでも持つ。公開日の新しい順
 const MIXES = [
-  '7tAxqJpfRRw', // 2026-10-18 Vol.39
-  'yrTBP5Cll3U', // 2026-09-01 SAVAGE LOCKED SUMMER EDITION RECALL
-  'hIJpqdF64yw', // 2026-08-26 Vol.37
-  'jEUl_V7wmaI', // 2025-10-06 Vol.31
-  'RtLrj8bJBGk', // 2025-01-22 Vol.17
-  '3ns0kCG2rrY', // 2024-06-29 Vol.10
+  { id: '7tAxqJpfRRw', name: 'Vol.39', date: '2026-10-18' },
+  { id: 'yrTBP5Cll3U', name: 'SAVAGE LOCKED SUMMER EDITION RECALL', date: '2026-09-01' },
+  { id: 'hIJpqdF64yw', name: 'Vol.37', date: '2026-08-26' },
+  { id: 'jEUl_V7wmaI', name: 'Vol.31', date: '2025-10-06' },
+  { id: 'RtLrj8bJBGk', name: 'Vol.17', date: '2025-01-22' },
+  { id: '3ns0kCG2rrY', name: 'Vol.10', date: '2024-06-29' },
 ] as const
+
+function clipName(clip: Clip): string {
+  return clip.caption ? `${clip.caption}（${clip.date}）` : `${clip.date} の VJ 映像`
+}
 
 // クリップ 1 本ぶんの動画と、左上に重ねる出典リンク
 function ClipItem({ clip, hero = false }: { clip: Clip; hero?: boolean }) {
@@ -46,17 +54,19 @@ function ClipItem({ clip, hero = false }: { clip: Clip; hero?: boolean }) {
         hls={`/showcase/hls/${file}/index.m3u8`}
         poster={`/showcase/${file}.jpg`}
         hero={hero}
+        name={clipName(clip)}
       />
-      {clip.caption && (
-        <a
-          className="showcase-source"
-          href={`https://x.com/zyzyzy_vl/status/${clip.id}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {clip.caption}
-        </a>
-      )}
+      {/* ハッシュタグの無い回も日付で元の投稿へ辿れるようにする */}
+      <a
+        className="showcase-source"
+        href={`https://x.com/zyzyzy_vl/status/${clip.id}`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        {clip.caption && <span>{clip.caption}</span>}
+        <time dateTime={clip.date}>{clip.date.replaceAll('-', '.')}</time>
+        <ExternalMark />
+      </a>
     </>
   )
 }
@@ -77,10 +87,17 @@ export function Showcase() {
           </svg>
           音量注意
         </span>
+        {/* 映像の列は縦に長いので、タッチ端末でも出演履歴へ一足で飛べるようにする */}
+        <a className="section-jump" href="#log">
+          出演履歴へ
+        </a>
       </header>
+      {/* 黒帯の内側に映像と同じ幅の枠を置き、出典や操作の札を映像の端に揃える */}
       {hero && (
         <div className="showcase-hero">
-          <ClipItem clip={hero} hero />
+          <div className="showcase-hero-frame">
+            <ClipItem clip={hero} hero />
+          </div>
         </div>
       )}
       <ul className="showcase">
@@ -96,15 +113,19 @@ export function Showcase() {
         <h2>DJ</h2>
       </header>
       <ul className="showcase">
-        {MIXES.map((id) => (
-          <li key={id}>
+        {MIXES.map((mix) => (
+          <li key={mix.id} className="mix">
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${id}`}
-              title="YouTube"
+              src={`https://www.youtube-nocookie.com/embed/${mix.id}`}
+              title={`DJ ミックス ${mix.name}（${mix.date}、YouTube）`}
               loading="lazy"
               allow="encrypted-media; picture-in-picture; fullscreen"
               allowFullScreen
             />
+            <p className="mix-caption">
+              <span>{mix.name}</span>
+              <time dateTime={mix.date}>{mix.date.replaceAll('-', '.')}</time>
+            </p>
           </li>
         ))}
       </ul>
