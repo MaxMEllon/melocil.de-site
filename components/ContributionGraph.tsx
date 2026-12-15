@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 
+import { ExternalMark } from '@/components/ExternalMark'
 import { ROLE_LABELS } from '@/lib/appearances'
 import type { Cell, YearGrid } from '@/lib/heatmap'
 
@@ -62,7 +63,8 @@ export function ContributionGraph({ grid }: { grid: YearGrid }) {
   return (
     <section className="year">
       <header className="year-header">
-        <h2 className="year-title">{grid.year}</h2>
+        {/* 節見出し LOG（h2）の下の階層 */}
+        <h3 className="year-title">{grid.year}</h3>
         <p className="year-counts">
           <span>出演 {grid.counts.total} 件</span>
           <span className="year-count" data-role="DJ">
@@ -82,7 +84,8 @@ export function ContributionGraph({ grid }: { grid: YearGrid }) {
           className="graph"
           style={{ '--columns': String(columnCount) } as CSSProperties}
           role="img"
-          aria-label={`${grid.year}年の出演カレンダー。DJ が緑、VJ が紫、両方出演した日は緑と紫の斜め分割。合計 ${grid.counts.total} 件。`}
+          // 配色は白黒なので、色名ではなく明るさと形で説明する
+          aria-label={`${grid.year}年の出演カレンダー。合計 ${grid.counts.total} 件。白いマスが DJ、灰色のマスが VJ、白と灰色で斜めに分けたマスが両方に出た日、中央に穴のあるマスはリアル会場。各回は下の出演リストで読めます。`}
         >
           <div className="graph-months">
             {grid.monthLabels.map((month) => (
@@ -111,7 +114,7 @@ export function ContributionGraph({ grid }: { grid: YearGrid }) {
                   <div
                     key={cell.date}
                     className="cell"
-                    data-outside={cell.inYear ? undefined : ''}
+                    data-outside={cell.inYear && !cell.future ? undefined : ''}
                   />
                 ) : (
                   <div
@@ -149,6 +152,7 @@ export function ContributionGraph({ grid }: { grid: YearGrid }) {
                   title="告知ツイートを開く"
                 >
                   {appearance.title}
+                  <ExternalMark />
                 </a>
               ) : (
                 <span className="event-title">{appearance.title}</span>

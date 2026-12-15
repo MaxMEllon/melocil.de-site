@@ -5,6 +5,8 @@ export type Cell = {
   date: string
   /** 前年末 / 翌年始の埋めセルなら false */
   inYear: boolean
+  /** まだ来ていない日（ビルドした日より後）。空きの日と見分けるため、出演が無ければ埋めセルと同じに描く */
+  future: boolean
   events: Appearance[]
   /** 表示色を決める合成済みロール。出演が無い日は null */
   role: Role | null
@@ -63,7 +65,16 @@ function mergeRoles(events: Appearance[]): Role | null {
   return hasDj ? 'DJ' : 'VJ'
 }
 
-export function buildYearGrid(year: number, appearances: Appearance[]): YearGrid {
+/** 日本時間の今日（YYYY-MM-DD）。ビルドするマシンのタイムゾーンに依らない */
+export function todayInTokyo(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(now)
+}
+
+export function buildYearGrid(
+  year: number,
+  appearances: Appearance[],
+  today: string = todayInTokyo(),
+): YearGrid {
   const inYear = appearances.filter((a) => a.date.startsWith(`${year}-`))
 
   const byDate = new Map<string, Appearance[]>()
@@ -88,6 +99,7 @@ export function buildYearGrid(year: number, appearances: Appearance[]): YearGrid
       column.push({
         date,
         inYear: date.startsWith(`${year}-`),
+        future: date > today,
         events,
         role: mergeRoles(events),
         real: events.some((event) => event.real === true),

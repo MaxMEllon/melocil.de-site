@@ -1,29 +1,13 @@
 /* 白黒のみ。色相を一切使わないので、区別は明度・字間・罫線で付ける。
    背景は WebGL のハーフトーン（components/ShaderBackground.tsx）が動くが、
-   前景の可読性が最優先なので、シェーダー側の輝度上限とベイルの二段で必ず暗く保つ。 */
+   前景の可読性が最優先なので、シェーダー側の輝度上限とベイルの二段で必ず暗く保つ。
+
+   値はすべて design-system のトークン（app/tokens.css、scripts/sync-tokens.sh で取り込む）から取る。
+   ここで色を新しく書かない。足りない値は design-system の tokens.json に足して配り直す */
 
 :root {
-  color-scheme: dark;
-
-  --bg: #000000;
-  --fg: #f2f2f3;
-  --muted: #a1a1a8;
-  --border: rgba(255, 255, 255, 0.16);
-  --link: #ffffff;
-
-  --cell-empty: rgba(255, 255, 255, 0.1);
-  --role-dj: #ffffff;
-  --role-vj: #7a7a80;
-
-  --tip-bg: rgba(8, 8, 9, 0.96);
-  --tip-fg: #ffffff;
-
   /* 画面端からの余白。ヘッダー・節見出し・出演履歴の左端をすべてこれに揃える */
   --gutter: clamp(1.25rem, 4vw, 3rem);
-
-  --font-sans: system-ui, -apple-system, 'Segoe UI', 'Noto Sans JP', sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
-    'Noto Sans Mono', monospace;
 }
 
 * {
@@ -41,13 +25,73 @@ body {
   background: transparent;
   color: var(--fg);
   font-family: var(--font-sans);
-  line-height: 1.6;
+  line-height: var(--ds-type-line-height-body);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  background: var(--ds-color-core-selection);
+}
+
 a {
   color: var(--link);
+}
+
+/* 反転で見せない要素のフォーカスは muted-2 の 1px で囲む */
+:focus-visible {
+  outline: var(--ds-stroke-hairline) solid var(--ds-color-core-muted-2);
+  outline-offset: 2px;
+}
+
+/* 読み上げだけに渡す文字 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* キーボードで最初に Tab を押したときだけ左上に出る。出し方は反転 */
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: var(--ds-space-web-2);
+  left: var(--gutter);
+  padding: var(--ds-space-web-1) var(--ds-space-web-3);
+  border-radius: var(--ds-radius-widget);
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--ds-type-web-label);
+  letter-spacing: var(--ds-type-tracking-caption);
+  text-decoration: none;
+  transform: translateY(calc(-100% - var(--ds-space-web-4)));
+}
+
+.skip-link:focus-visible {
+  transform: none;
+  outline: none;
+}
+
+/* スキップ先。枠を出すとセクション全体が囲まれてうるさいので消す */
+#log:focus {
+  outline: none;
+}
+
+/* 新しいタブで開くリンクの印。文字の高さに合わせて描く */
+.ext-mark {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 0.2em;
+  vertical-align: -0.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
 }
 
 /* --- 背景レイヤー --- */
@@ -70,18 +114,19 @@ a {
   z-index: -1;
   pointer-events: none;
   /* 本文は左のガターから並ぶので、文字が載る左側ほど濃くする。
-     右端は芝の余りか動画しか来ないので、シェーダーを少し多めに見せる */
+     右端は芝の余りか動画しか来ないので、シェーダーを少し多めに見せる。
+     ベイル専用のトークンは無いので、地の色を透かして作る */
   background: linear-gradient(
     to right,
-    rgba(0, 0, 0, 0.8) 0,
-    rgba(0, 0, 0, 0.8) 60%,
-    rgba(0, 0, 0, 0.6) 100%
+    color-mix(in srgb, var(--bg) 80%, transparent) 0,
+    color-mix(in srgb, var(--bg) 80%, transparent) 60%,
+    color-mix(in srgb, var(--bg) 60%, transparent) 100%
   );
 }
 
 .page {
   position: relative;
-  max-width: 860px;
+  max-width: var(--ds-layout-content-max);
   margin: 0 auto;
   padding: 5rem 1.25rem 6rem;
 }
@@ -95,15 +140,15 @@ a {
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1.25rem 2rem;
-  padding: 1.5rem var(--gutter) 1.25rem;
+  gap: 1.25rem var(--ds-space-web-6);
+  padding: var(--ds-space-web-5) var(--gutter) 1.25rem;
 }
 
 .site-header h1 {
   margin: 0;
-  font-size: clamp(2.75rem, 11vw, 4.5rem);
-  font-weight: 650;
-  letter-spacing: -0.045em;
+  font-size: var(--ds-type-web-display);
+  font-weight: var(--ds-type-weight-display);
+  letter-spacing: var(--ds-type-tracking-display);
   line-height: 1;
 }
 
@@ -111,15 +156,37 @@ a {
   margin: 0.625rem 0 0;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
+  font-size: var(--ds-type-web-label);
+  letter-spacing: var(--ds-type-tracking-caption);
+}
+
+/* 連絡先。タグラインの直下に同じ声で置き、リンクだけ前景色にして目に留める */
+.site-contact {
+  margin: var(--ds-space-web-2) 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--ds-type-web-label);
+  letter-spacing: var(--ds-type-tracking-caption);
+}
+
+.site-contact a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--ds-motion-fast);
+}
+
+.site-contact a:hover,
+.site-contact a:focus-visible {
+  text-decoration-color: currentColor;
 }
 
 .site-nav {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.5rem;
+  gap: var(--ds-space-web-2);
 }
 
 .site-nav .profile-links {
@@ -144,36 +211,57 @@ a {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 0.875rem;
-  margin: 5rem 0 0;
-  padding: 0.875rem var(--gutter) 1rem;
-  border-top: 1px solid var(--border);
+  gap: var(--ds-space-web-1) 0.875rem;
+  margin: var(--ds-space-web-8) 0 0;
+  padding: 0.875rem var(--gutter) var(--ds-space-web-4);
+  border-top: var(--ds-stroke-hairline) solid var(--border);
 }
 
 .section-index {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--ds-type-web-label);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--ds-type-tracking-caption);
 }
 
 .section-head h2 {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 1.5rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-size: var(--ds-type-web-title);
+  font-weight: var(--ds-type-weight-medium);
+  letter-spacing: var(--ds-type-tracking-title);
   line-height: 1.3;
+}
+
+/* VJ の見出しの右端に置く、出演履歴への近道 */
+.section-jump {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--ds-type-web-label);
+  letter-spacing: var(--ds-type-tracking-caption);
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 0.3em;
+  transition:
+    color var(--ds-motion-fast),
+    text-decoration-color var(--ds-motion-fast);
+}
+
+.section-jump:hover,
+.section-jump:focus-visible {
+  color: var(--fg);
+  text-decoration-color: currentColor;
 }
 
 .section-meta {
   margin: 0 0 0 auto;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--ds-type-web-label);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--ds-type-tracking-caption);
   text-transform: uppercase;
 }
 
@@ -182,7 +270,7 @@ a {
 .profile-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--ds-space-web-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -191,18 +279,18 @@ a {
 .profile-links a {
   display: inline-block;
   padding: 0.3rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 2px;
+  border: var(--ds-stroke-hairline) solid var(--border);
+  border-radius: var(--ds-radius-widget);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
+  font-size: var(--ds-type-web-label);
+  letter-spacing: var(--ds-type-tracking-caption);
   text-transform: uppercase;
   text-decoration: none;
   transition:
-    color 0.15s,
-    background-color 0.15s,
-    border-color 0.15s;
+    color var(--ds-motion-fast),
+    background-color var(--ds-motion-fast),
+    border-color var(--ds-motion-fast);
 }
 
 /* 白黒なのでホバーは反転で見せる */
@@ -210,7 +298,8 @@ a {
 .profile-links a:focus-visible {
   background: var(--fg);
   border-color: var(--fg);
-  color: #000000;
+  color: var(--bg);
+  outline: none;
 }
 
 /* /cue-parser などは next の route ではなく out/ に後から展開する静的ビルドなので、
@@ -240,8 +329,8 @@ a {
 
 .history-body {
   display: grid;
-  gap: 3rem;
-  padding: 2rem var(--gutter) 6rem;
+  gap: var(--ds-space-web-7);
+  padding: var(--ds-space-web-6) var(--gutter) var(--ds-space-web-8);
 }
 
 .history-years {
@@ -259,10 +348,10 @@ a {
 
 .stat-num {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
-  font-weight: 500;
+  font-size: var(--ds-type-web-title);
+  font-weight: var(--ds-type-weight-medium);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--ds-type-tracking-title);
   line-height: 1.3;
 }
 
@@ -270,15 +359,15 @@ a {
 .stats {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--ds-type-web-label);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--ds-type-tracking-caption);
   text-transform: uppercase;
 }
 
 /* 凡例を兼ねる。色見本・ロール名・件数を罫線で区切った表にする */
 .stats {
-  margin: 1rem 0 0;
+  margin: var(--ds-space-web-4) 0 0;
 }
 
 .stats > div {
@@ -286,11 +375,11 @@ a {
   align-items: center;
   gap: 0.625rem;
   padding: 0.625rem 0;
-  border-top: 1px solid var(--border);
+  border-top: var(--ds-stroke-hairline) solid var(--border);
 }
 
 .stats > div:last-child {
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--ds-stroke-hairline) solid var(--border);
 }
 
 .stats dd {
@@ -299,21 +388,62 @@ a {
 }
 
 .swatch {
+  position: relative;
   width: 10px;
   height: 10px;
-  border-radius: 1px;
+  border-radius: var(--ds-radius-swatch);
   background: var(--fill);
+}
+
+/* 凡例の 4 行目。芝のリアル会場のセルと同じく中央を地の色でくり抜く */
+.swatch[data-real]::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+/* 直近（または次）の出演。集計の下に、日付とタイトルを 2 行で置く */
+.stat-featured {
+  display: grid;
+  gap: var(--ds-space-web-1);
+  margin: var(--ds-space-web-5) 0 0;
+  font-size: var(--ds-type-web-small);
+}
+
+.stat-featured-label,
+.stat-featured time {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--ds-type-web-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ds-type-tracking-caption);
+}
+
+.stat-featured a {
+  color: var(--fg);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--ds-motion-fast);
+}
+
+.stat-featured a:hover,
+.stat-featured a:focus-visible {
+  text-decoration-color: currentColor;
 }
 
 @media (min-width: 64rem) {
   .history-body {
     grid-template-columns: clamp(12rem, 18vw, 16rem) minmax(0, 1fr);
-    gap: 4rem;
+    gap: var(--ds-space-web-8);
   }
 
   .history-aside {
     position: sticky;
-    top: 2rem;
+    top: var(--ds-space-web-6);
     align-self: start;
   }
 }
@@ -324,19 +454,20 @@ a {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem var(--gutter) 2rem;
-  border-top: 1px solid var(--border);
+  gap: var(--ds-space-web-4);
+  padding: 1.25rem var(--gutter) var(--ds-space-web-6);
+  border-top: var(--ds-stroke-hairline) solid var(--border);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
+  font-size: var(--ds-type-web-label);
+  letter-spacing: var(--ds-type-tracking-caption);
   text-transform: uppercase;
 }
 
 .site-footer a {
   color: inherit;
   text-decoration: none;
+  transition: color var(--ds-motion-fast);
 }
 
 .site-footer a:hover,
@@ -347,9 +478,9 @@ a {
 /* --- 年セクション --- */
 
 .year + .year {
-  margin-top: 3.5rem;
+  margin-top: var(--ds-space-web-7);
   padding-top: 1.75rem;
-  border-top: 1px solid var(--border);
+  border-top: var(--ds-stroke-hairline) solid var(--border);
 }
 
 .year-header {
@@ -357,28 +488,28 @@ a {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
+  gap: var(--ds-space-web-2) var(--ds-space-web-4);
 }
 
 .year-title {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 1.5rem;
-  font-weight: 500;
+  font-size: var(--ds-type-web-title);
+  font-weight: var(--ds-type-weight-medium);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--ds-type-tracking-title);
 }
 
 .year-counts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.125rem;
+  gap: var(--ds-space-web-1) 1.125rem;
   margin: 0;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--ds-type-web-label);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--ds-type-tracking-caption);
   text-transform: uppercase;
 }
 
@@ -392,7 +523,7 @@ a {
   content: '';
   width: 8px;
   height: 8px;
-  border-radius: 1px;
+  border-radius: var(--ds-radius-swatch);
   background: var(--fill);
 }
 
@@ -402,7 +533,7 @@ a {
 
 .graph-frame {
   container-type: inline-size;
-  margin-top: 1.5rem;
+  margin-top: var(--ds-space-web-5);
 }
 
 .graph {
@@ -417,7 +548,7 @@ a {
   grid-template-columns: var(--weekday-width) 1fr;
   grid-template-rows: auto auto;
   column-gap: var(--label-gap);
-  row-gap: 0.5rem;
+  row-gap: var(--ds-space-web-2);
 }
 
 .graph-months {
@@ -428,8 +559,8 @@ a {
   column-gap: var(--cell-gap);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.1em;
+  font-size: var(--ds-type-web-micro);
+  letter-spacing: var(--ds-type-tracking-caption);
   text-transform: uppercase;
 }
 
@@ -446,7 +577,7 @@ a {
   row-gap: var(--cell-gap);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: var(--ds-type-web-micro);
   line-height: 1;
 }
 
@@ -466,8 +597,9 @@ a {
   gap: var(--cell-gap);
 }
 
+/* 角丸はセル寸法に比例させる（芝はどの幅でも同じ形に見せたい）。下限は swatch */
 .cell {
-  border-radius: max(1px, calc(var(--cell-size) * 0.14));
+  border-radius: max(var(--ds-radius-swatch), calc(var(--cell-size) * 0.14));
   background: var(--cell-empty);
 }
 
@@ -513,7 +645,7 @@ a {
    固定中のセルもこれで分かるので、:focus に別の見せ方は用意しない */
 .cell[data-role]:hover,
 .cell[data-role]:focus {
-  outline: 1px solid var(--fg);
+  outline: var(--ds-stroke-hairline) solid var(--fg);
   outline-offset: 1px;
   z-index: 3;
 }
@@ -528,10 +660,11 @@ a {
   display: none;
   gap: 0.625rem;
   width: max-content;
-  padding: 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  padding: var(--ds-space-web-2);
+  border: var(--ds-stroke-hairline) solid var(--border);
+  border-radius: var(--ds-radius-panel);
   background: var(--tip-bg);
+  color: var(--tip-fg);
   pointer-events: none;
 }
 
@@ -553,8 +686,8 @@ a {
   width: min(258px, 62cqw);
   aspect-ratio: 3 / 4;
   object-fit: contain;
-  border-radius: 3px;
-  background: #000000;
+  border-radius: var(--ds-radius-widget);
+  background: var(--bg);
 }
 
 .tip-caption {
@@ -562,12 +695,12 @@ a {
   max-width: min(258px, 62cqw);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--ds-type-web-label);
   line-height: 1.5;
 }
 
 .tip-flyer + .tip-caption {
-  margin-top: 0.5rem;
+  margin-top: var(--ds-space-web-2);
 }
 
 .cell[data-tip-align='start'] .tip {
@@ -584,54 +717,59 @@ a {
 /* --- 年ごとの出演リスト（ホバーできない環境向け） --- */
 
 .year-list {
-  margin-top: 1.5rem;
+  margin-top: var(--ds-space-web-5);
 }
 
 .year-list summary {
+  /* ホバーできない端末ではここが唯一の入口なので、ラベルより一段大きく前景色で出す */
   cursor: pointer;
-  color: var(--muted);
+  color: var(--fg);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
+  font-size: var(--ds-type-web-small);
+  letter-spacing: var(--ds-type-tracking-caption);
   text-transform: uppercase;
+  transition: color var(--ds-motion-fast);
 }
 
-.year-list summary:hover {
-  color: var(--fg);
+.year-list summary:hover,
+.year-list summary:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 .year-list ol {
-  margin: 1rem 0 0;
+  margin: var(--ds-space-web-4) 0 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.5rem;
-  font-size: 0.875rem;
+  gap: var(--ds-space-web-2);
+  font-size: var(--ds-type-web-body);
 }
 
 .year-list li {
   display: grid;
   grid-template-columns: 6.5rem 4.5rem 1fr;
-  gap: 0.5rem;
+  gap: var(--ds-space-web-2);
   align-items: baseline;
 }
 
 .year-list time {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--ds-type-web-small);
   font-variant-numeric: tabular-nums;
 }
 
 .badge {
   justify-self: start;
-  padding: 0.1rem 0.45rem;
-  border: 1px solid var(--border);
-  border-radius: 2px;
+  padding: 0.1rem 0.4rem;
+  border: var(--ds-stroke-hairline) solid var(--border);
+  border-radius: var(--ds-radius-widget);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.1em;
+  font-size: var(--ds-type-web-label);
+  letter-spacing: var(--ds-type-tracking-caption);
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -645,7 +783,7 @@ a.event-title {
   text-decoration: underline;
   text-decoration-color: var(--border);
   text-underline-offset: 0.25em;
-  transition: text-decoration-color 0.15s;
+  transition: text-decoration-color var(--ds-motion-fast);
 }
 
 a.event-title:hover,
@@ -664,6 +802,8 @@ a.event-title:focus-visible {
     display: none;
   }
 
+  /* 月ラベルがセル幅に収まらなくなるので、ここだけ字間と大きさを段の外へ詰める。
+     DESIGN.md の The Caption Tracking Rule に書いた唯一の例外 */
   .graph-months {
     font-size: 0.5rem;
     letter-spacing: 0.04em;
@@ -728,16 +868,17 @@ a.event-title:focus-visible {
   max-height: 60vh;
 }
 
+/* 中身が日本語なのでプロポーショナルのまま。字間と寸法はラベルに揃える */
 .volume-note {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   padding: 0.2rem 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: 2px;
+  border: var(--ds-stroke-hairline) solid var(--border);
+  border-radius: var(--ds-radius-widget);
   color: var(--muted);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
+  font-size: var(--ds-type-web-label);
+  letter-spacing: var(--ds-type-tracking-caption);
 }
 
 .volume-note svg {
@@ -750,18 +891,24 @@ a.event-title:focus-visible {
    --hero-top はページ先頭からヒーロー上端までの高さ（ヘッダー + VJ 見出し）。
    高さで縮んだぶんは切らずに左右を黒帯にする */
 .showcase-hero {
-  --hero-top: 13rem;
+  --hero-top: 15rem;
+  background: var(--bg);
+}
+
+/* 映像と同じ幅の枠。高さで頭打ちになったら横幅も 16:9 で縮め、中央に寄せる。
+   出典・操作の札はこの枠の端に付くので、黒帯の上に浮かない */
+.showcase-hero-frame {
   position: relative;
-  background: #000000;
+  width: min(100%, calc((100svh - var(--hero-top)) * 16 / 9));
+  margin-inline: auto;
 }
 
 .showcase-hero video {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: calc(100svh - var(--hero-top));
   object-fit: contain;
-  background: #000000;
+  background: var(--bg);
 }
 
 .showcase video,
@@ -771,7 +918,7 @@ a.event-title:focus-visible {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  background: #000000;
+  background: var(--bg);
 }
 
 /* 中くらいの幅では 2 列、スマホでは横並びをやめて 1 列にする。
@@ -800,7 +947,8 @@ a.event-title:focus-visible {
   }
 }
 
-/* 動画全面を覆う透明ボタン。▶ は停止中だけ見せる */
+/* 動画全面を覆う透明ボタン。▶ は停止中だけ見せる。
+   映像の上に置くものは film-sunken（沈めた面）で敷き、ホバーで tip-bg まで濃くする */
 .showcase-play {
   position: absolute;
   inset: 0;
@@ -812,47 +960,106 @@ a.event-title:focus-visible {
   cursor: pointer;
 }
 
+/* 映像の上では 1px の灰色が埋もれるので、前景色の 2 本分で内側に描く */
+.showcase-play:focus-visible {
+  outline: calc(var(--ds-stroke-hairline) * 2) solid var(--fg);
+  outline-offset: calc(var(--ds-stroke-hairline) * -2);
+}
+
 .showcase-play > svg {
   width: 3.5rem;
   height: 3.5rem;
   padding: 0.9rem;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--sunken);
   fill: var(--fg);
   transition:
-    opacity 0.15s,
-    background-color 0.15s;
+    opacity var(--ds-motion-fast),
+    background-color var(--ds-motion-fast);
 }
 
 .showcase-play:hover > svg,
 .showcase-play:focus-visible > svg {
-  background: rgba(0, 0, 0, 0.85);
+  background: var(--tip-bg);
 }
 
 .showcase-play[data-playing='true'] > svg {
   opacity: 0;
 }
 
-/* ヒーローがミュートで流れている間、押せば音が出ることを右下で知らせる */
-.showcase-mute {
+/* 読み込み中と失敗の札。▶ と同じ位置に、文字で出す */
+.showcase-status {
+  padding: var(--ds-space-web-1) var(--ds-space-web-3);
+  border: var(--ds-stroke-hairline) solid var(--border);
+  border-radius: var(--ds-radius-widget);
+  background: var(--tip-bg);
+  color: var(--fg);
+  font-size: var(--ds-type-web-small);
+  letter-spacing: var(--ds-type-tracking-caption);
+}
+
+.showcase-play[data-status='error'] .showcase-status {
+  border-color: var(--danger-border);
+}
+
+/* hero の右下に並べる札。音の案内は押せない飾り（下の全面ボタンが受ける）、
+   一時停止だけが本物のボタン */
+.showcase-controls {
   position: absolute;
-  right: 1rem;
-  bottom: 1rem;
+  z-index: 1;
+  right: var(--ds-space-web-4);
+  bottom: var(--ds-space-web-4);
+  display: flex;
+  align-items: stretch;
+  gap: var(--ds-space-web-2);
+  pointer-events: none;
+}
+
+.showcase-pause {
+  display: grid;
+  place-items: center;
+  padding: 0 var(--ds-space-web-2);
+  border: var(--ds-stroke-hairline) solid var(--border);
+  border-radius: var(--ds-radius-widget);
+  background: var(--tip-bg);
+  color: var(--fg);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    color var(--ds-motion-fast),
+    background-color var(--ds-motion-fast),
+    border-color var(--ds-motion-fast);
+}
+
+.showcase-pause svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+
+.showcase-pause:hover,
+.showcase-pause:focus-visible {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+  outline: none;
+}
+
+/* ヒーローがミュートで流れている間、押せば音が出ることを知らせる。
+   文字が映像に負けないよう地は tip-bg */
+.showcase-mute {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   padding: 0.35rem 0.6rem;
-  background: rgba(0, 0, 0, 0.6);
+  border: var(--ds-stroke-hairline) solid var(--border);
+  border-radius: var(--ds-radius-widget);
+  background: var(--tip-bg);
   color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.08em;
-  transition: background-color 0.15s;
-}
-
-.showcase-play:hover .showcase-mute,
-.showcase-play:focus-visible .showcase-mute {
-  background: rgba(0, 0, 0, 0.85);
+  /* 文言が日本語なのでプロポーショナル。映像のどこにカーソルが乗っても反応するので、
+     ホバーで反転させると白い札が明滅してうるさい。地は固定にしておく */
+  font-size: var(--ds-type-web-small);
+  letter-spacing: var(--ds-type-tracking-caption);
 }
 
 .showcase-mute svg {
@@ -867,17 +1074,48 @@ a.event-title:focus-visible {
   z-index: 1;
   top: 0;
   left: 0;
-  padding: 0.25rem 0.5rem;
-  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: baseline;
+  gap: var(--ds-space-web-2);
+  padding: var(--ds-space-web-1) var(--ds-space-web-2);
+  background: var(--tip-bg);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.08em;
+  font-size: var(--ds-type-web-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ds-type-tracking-caption);
   text-decoration: none;
+  transition:
+    color var(--ds-motion-fast),
+    background-color var(--ds-motion-fast);
 }
 
 .showcase-source:hover,
 .showcase-source:focus-visible {
   background: var(--fg);
-  color: #000000;
+  color: var(--bg);
+  outline: none;
+}
+
+/* ミックスの名前と公開日。埋め込みの下に罫線で区切った 1 行を付ける */
+.mix-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-web-2);
+  margin: 0;
+  padding: var(--ds-space-web-2) var(--ds-space-web-3);
+  border-top: var(--ds-stroke-hairline) solid var(--border);
+  background: var(--tip-bg);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--ds-type-web-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ds-type-tracking-caption);
+}
+
+.mix-caption span {
+  overflow: hidden;
+  color: var(--fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
