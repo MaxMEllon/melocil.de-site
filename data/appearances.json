@@ -710,5 +710,43 @@
     "role": "VJ",
     "url": "https://x.com/cult_vrc/status/2129872739922292990",
     "flyer": "HY7TmcDb0AAx247.webp"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "TBA",
+    "role": "VJ"
+  },
+  {
+    "date": "2027-01-08",
+    "title": "TBA",
+    "role": "DJ"
+  },
+  {
+    "date": "2027-02-14",
+    "title": "TBA <Real>",
+    "role": "DJVJ",
+    "real": true
+  },
+  {
+    "date": "2027-03-14",
+    "title": "TBA <Real>",
+    "role": "VJ",
+    "real": true
+  },
+  {
+    "date": "2027-04-04",
+    "title": "TBA <Real>",
+    "role": "VJ",
+    "real": true
+  },
+  {
+    "date": "2027-04-11",
+    "title": "TBA",
+    "role": "VJ"
+  },
+  {
+    "date": "2027-04-24",
+    "title": "TBA",
+    "role": "VJ"
   }
 ]
