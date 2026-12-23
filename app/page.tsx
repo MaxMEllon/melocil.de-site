@@ -25,6 +25,14 @@ const TOOLS = [
   { label: 'lemona.de', href: '/lemona.de/' },
 ] as const
 
+const DAY_MS = 86_400_000
+
+/** 次の回までの日数。どちらも YYYY-MM-DD なので UTC の 0 時どうしで引けばタイムゾーンに依らない */
+function untilLabel(today: string, date: string): string {
+  const days = Math.round((Date.parse(date) - Date.parse(today)) / DAY_MS)
+  return days === 0 ? '次は今日' : `次まで ${days} 日`
+}
+
 export default function Page() {
   const appearances = loadAppearances()
   const years = listYears(appearances)
@@ -36,8 +44,7 @@ export default function Page() {
   const first = done.at(0)
   const last = done.at(-1)
   const realCount = done.filter((a) => a.real).length
-  const next = appearances.find((a) => a.date >= today)
-  const featured = next ?? last
+  const upcoming = appearances.filter((a) => a.date >= today)
 
   return (
     <main>
@@ -116,19 +123,57 @@ export default function Page() {
               </div>
             </dl>
 
-            {featured && (
-              <p className="stat-featured">
-                <span className="stat-featured-label">{next ? '次の出演' : '最新の出演'}</span>
-                <time dateTime={featured.date}>{featured.date}</time>
-                {featured.url ? (
-                  <a href={featured.url} target="_blank" rel="noreferrer">
-                    {featured.title}
-                    <ExternalMark />
-                  </a>
-                ) : (
-                  <span>{featured.title}</span>
-                )}
-              </p>
+            {/* 予定がある間は今日以降の回をすべて並べる。色見本は上の凡例・芝と同じ塗りで、
+                ロール名は行末に文字でも置く。予定が尽きたら最新の 1 回だけに戻す */}
+            {upcoming.length > 0 ? (
+              <div className="upcoming">
+                <p className="upcoming-head">
+                  <span>出演予定 {upcoming.length} 件</span>
+                  <span className="upcoming-until">{untilLabel(today, upcoming[0].date)}</span>
+                </p>
+                <ol className="upcoming-list">
+                  {upcoming.map((appearance) => (
+                    <li key={`${appearance.date}-${appearance.title}`}>
+                      <time dateTime={appearance.date}>{appearance.date}</time>
+                      <span
+                        className="swatch"
+                        data-role={appearance.role}
+                        data-real={appearance.real ? '' : undefined}
+                        aria-hidden="true"
+                      />
+                      {appearance.url ? (
+                        <a
+                          className="event-title"
+                          href={appearance.url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {appearance.title}
+                          <ExternalMark />
+                        </a>
+                      ) : (
+                        <span className="event-title">{appearance.title}</span>
+                      )}
+                      <span className="upcoming-role">{ROLE_LABELS[appearance.role]}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : (
+              last && (
+                <p className="stat-featured">
+                  <span className="stat-featured-label">最新の出演</span>
+                  <time dateTime={last.date}>{last.date}</time>
+                  {last.url ? (
+                    <a href={last.url} target="_blank" rel="noreferrer">
+                      {last.title}
+                      <ExternalMark />
+                    </a>
+                  ) : (
+                    <span>{last.title}</span>
+                  )}
+                </p>
+              )
             )}
           </aside>
 

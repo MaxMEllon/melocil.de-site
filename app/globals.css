@@ -436,6 +436,69 @@ a {
   text-decoration-color: currentColor;
 }
 
+/* 今日以降の出演。上の凡例と同じ罫線の表にして、色見本で芝のセルと結びつける */
+.upcoming {
+  margin: var(--ds-space-web-6) 0 0;
+}
+
+.upcoming-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-web-2);
+  margin: 0 0 var(--ds-space-web-3);
+  color: var(--fg);
+  font-size: var(--ds-type-web-small);
+}
+
+.upcoming-until {
+  color: var(--muted);
+  font-size: var(--ds-type-web-label);
+  letter-spacing: var(--ds-type-tracking-caption);
+}
+
+.upcoming-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ds-type-web-small);
+}
+
+/* 日付 / 色見本 / タイトル / ロール。タイトルが長い回は折り返し、ほかの列は行頭に揃える */
+.upcoming-list li {
+  display: grid;
+  grid-template-columns: auto 10px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.625rem;
+  padding: 0.5rem 0;
+  border-top: var(--ds-stroke-hairline) solid var(--border);
+}
+
+.upcoming-list li:last-child {
+  border-bottom: var(--ds-stroke-hairline) solid var(--border);
+}
+
+.upcoming-list time,
+.upcoming-role {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--ds-type-web-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ds-type-tracking-caption);
+  white-space: nowrap;
+}
+
+/* 色見本は文字の基線ではなく 1 行目の中央に置く */
+.upcoming-list .swatch {
+  align-self: start;
+  margin-top: 0.3em;
+}
+
+/* 一番近い回だけ日付を前景色にして、次がどれかを見せる */
+.upcoming-list li:first-child time {
+  color: var(--fg);
+}
+
 @media (min-width: 64rem) {
   .history-body {
     grid-template-columns: clamp(12rem, 18vw, 16rem) minmax(0, 1fr);
